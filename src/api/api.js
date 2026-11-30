@@ -19,12 +19,65 @@ apiInstance.interceptors.request.use((config) => {
     return config
 })
 
-const getItems = async (us`er) => {
-    const res = await apiInstance.post("/items", user)
-    return res
+const getItems = async () => {
+    const res = await apiInstance.get("/items")
+    return res.data
 }
 
+const getStats = async () => {
+    const res = await apiInstance.get("/stats")
+    return res.data
+}
+
+const getItem = async (id) => {
+    const res = await apiInstance.get(`/items/${id}`)
+    return res.data
+}
+
+const getItemBids = async (id) => {
+    const res = await apiInstance.get(`/items/${id}/bids`)
+    return res.data
+}
+
+const getMyBids = async () => {
+    const res = await apiInstance.get("bids/my")
+    return res.data
+}
+
+const sendItems = async (item) => {
+    const res = await apiInstance.post('/items', item)
+    return res.data
+}
+
+const deleteItems = async (id) => {
+    const res = await apiInstance.delete(`/items/${id}`)
+    return res.data
+}
+
+const createBid = async ({id, amount}) => {
+    const res = await apiInstance.post(`/items/${id}/bids`, { amount })
+    return res.data
+}
+
+const registerUser = async (user) => {
+    const res = await apiInstance.post("/auth/register", user)
+    return res.data
+}
+
+const loginUser = async (user) => {
+    const res = await apiInstance.post("/auth/login", user)
+    return res.data
+}
 
 export const api = {
-    getItems
+    getItems,
+    getStats,
+    getItem,
+    getItemBids,
+    getMyBids,
+    sendItems,
+    deleteItems,
+    createBid,
+    registerUser,
+    loginUser
 }
