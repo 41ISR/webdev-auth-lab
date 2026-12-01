@@ -1,8 +1,24 @@
-import { Link } from 'react-router-dom'
+import { Link, useParams } from 'react-router-dom'
 import Input from '../components/Input'
 import Button from '../components/Button'
+import { useEffect, useState } from 'react'
+import { getErrorMessage } from '../utils/getErrorMessage'
+import { api } from '../api/api'
 
 const ItemDetail = () => {
+    const { id } = useParams()
+    const [item, setItem] = useState(null)
+    const [isLoading, setIsLoading] = useState(true)
+    const [error, setError] = useState(null)
+
+    useEffect(() => {
+        api.getItem(id)
+            .then((data) => setItem(data))
+            .catch((err) => setError(getErrorMessage(err)))
+            .finally(() => setIsLoading(false))
+    }, [id])
+
+    if (isLoading) return <div className="container">Загрузка...</div>
 
     return (
         <div className="container">

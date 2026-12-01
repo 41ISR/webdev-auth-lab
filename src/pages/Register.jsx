@@ -23,16 +23,17 @@ const Register = () => {
         const user = {
             username: e.target.username.value,
             password: e.target.password.value,
-            email: e.target.email.value,
         }
+
+        if (e.target.email.value) user.email = e.target.email.value
 
         try {
             const res = await api.registerUser(user)
             setSession(res.data)
             navigate("/")
-        } catch (error) {
-            console.error(error)
-            setError(getErrorMessage(error))
+        } catch (err) {
+            console.error(err)
+            setError(getErrorMessage(err))
         }
     }
     return (

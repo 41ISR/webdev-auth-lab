@@ -116,7 +116,7 @@ const CreateItem = () => {
                     </div>
 
                     <div className="form-actions">
-                        <Link href="/" className="btn-cancel">
+                        <Link to="/" className="btn-cancel">
                             Отмена
                         </Link>
                         <button type="submit" className="btn-submit">

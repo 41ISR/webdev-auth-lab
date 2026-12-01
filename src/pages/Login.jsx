@@ -24,9 +24,9 @@ const Login = () => {
             const res = await api.loginUser(user)
             setSession(res.data)
             navigate("/")
-        } catch (error) {
-            console.error(error)
-            setError(getErrorMessage(error))
+        } catch (err) {
+            console.error(err)
+            setError(getErrorMessage(err))
         }
     }
 

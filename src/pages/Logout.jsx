@@ -4,7 +4,7 @@ import { useEffect } from "react"
 
 const Logout = () => {
     const navigate = useNavigate()
-    const clearSession = useUserStore((state) => state.clearSession)
+    const clearSession = useUserStore(state => state.clearSession)
     useEffect(() => {
         clearSession()
         navigate("/")

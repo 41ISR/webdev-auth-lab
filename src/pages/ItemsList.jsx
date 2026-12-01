@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import { api } from '../api/api';
+import { useEffect, useState } from 'react'
+import { api } from '../api/api'
 import ItemCard from '../components/ItemCard'
 import { useItemStore } from '../store/useItemStore'
 
@@ -16,8 +16,8 @@ const ItemsList = () => {
             try {
                 const data = await api.getStats()
                 setStats(data);
-            } catch (error) {
-                console.error("Ошибка при загрузке статистики:", error)
+            } catch (err) {
+                console.error("Ошибка при загрузке статистики:", err)
             }
         }
 
