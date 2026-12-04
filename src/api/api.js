@@ -79,5 +79,5 @@ export const api = {
     deleteItems,
     createBid,
     registerUser,
-    loginUser
+    loginUser,
 }

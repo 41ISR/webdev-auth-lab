@@ -22,7 +22,7 @@ const Login = () => {
 
         try {
             const res = await api.loginUser(user)
-            setSession(res.data)
+            setSession(res)
             navigate("/")
         } catch (err) {
             console.error(err)

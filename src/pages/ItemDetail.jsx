@@ -4,12 +4,21 @@ import Button from '../components/Button'
 import { useEffect, useState } from 'react'
 import { getErrorMessage } from '../utils/getErrorMessage'
 import { api } from '../api/api'
+import { useUserStore } from "../store/useUserStore"
+import { useItemStore } from '../store/useItemStore'
 
 const ItemDetail = () => {
     const { id } = useParams()
+    const navigate = useNavigate()
+    const setSession = useUserStore(state => state.setSession)
+    const getItems = useItemStore((state) => state.getItems)
+
     const [item, setItem] = useState(null)
     const [isLoading, setIsLoading] = useState(true)
     const [error, setError] = useState(null)
+    const [bids, setBids] = useState([])
+
+    
 
     useEffect(() => {
         api.getItem(id)
@@ -17,7 +26,11 @@ const ItemDetail = () => {
             .catch((err) => setError(getErrorMessage(err)))
             .finally(() => setIsLoading(false))
     }, [id])
+    
+    const loadItem = () => {
+        api.getItem(id)
 
+    }
     if (isLoading) return <div className="container">Загрузка...</div>
 
     return (
@@ -43,7 +56,7 @@ const ItemDetail = () => {
                             <div className="seller-avatar">Первые 2 символа с юзернейма</div>
                             <div className="seller-details">
                                 <div className="seller-name">
-Юзернейм
+Юзернейм                            {item.seller?.username || `Пользователь`}
                                 </div>
                                 <div className="seller-date">
 Когда создан
