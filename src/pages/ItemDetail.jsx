@@ -8,29 +8,60 @@ import { useUserStore } from "../store/useUserStore"
 import { useItemStore } from '../store/useItemStore'
 
 const ItemDetail = () => {
-    const { id } = useParams()
-    const navigate = useNavigate()
-    const setSession = useUserStore(state => state.setSession)
+    const session = useUserStore(state => state.session)
     const getItems = useItemStore((state) => state.getItems)
 
+    const { id } = useParams()
     const [item, setItem] = useState(null)
     const [isLoading, setIsLoading] = useState(true)
     const [error, setError] = useState(null)
     const [bids, setBids] = useState([])
 
-    
+
+
+
 
     useEffect(() => {
         api.getItem(id)
             .then((data) => setItem(data))
             .catch((err) => setError(getErrorMessage(err)))
             .finally(() => setIsLoading(false))
-    }, [id])
-    
-    const loadItem = () => {
-        api.getItem(id)
 
+            loadBids()
+    }, [id])
+
+
+
+    const handleBid = async (e) => {
+        e.preventDefault()
+        setError('')
+
+        const form = e.target
+        const amount = Number(form.bidInput.value)
+
+        try {
+            await api.createBid({ id, amount })
+            form.reset()
+            await api.getItem(id)
+                .then((data) => setItem(data))
+            await api.getItemBids(id)
+                .then((data) => setBids(data))
+        } catch (err) {
+            setError(getErrorMessage(err))
+        }
     }
+
+    const loadBids = () => {
+        api.getItemBids(id)
+            .then((data) => setBids(data))
+            .catch ((err) =>
+                console.error(err))
+    }
+        
+    
+
+
+
     if (isLoading) return <div className="container">Загрузка...</div>
 
     return (
@@ -38,10 +69,11 @@ const ItemDetail = () => {
             <Link to={'/'}>← Вернуться к списку товаров</Link>
 
             <div className="item-detail">
-                <div className="item-header">
+                <div className="item-header" >
                     <div>
                         <img
-                            src="https://via.placeholder.com/600x400?text=Item"
+                            src={item.imageUrl ?? `https://via.placeholder.com/600x400?text=${item.title}`}
+                            // src="https://via.placeholder.com/600x400?text=Item"
                             alt="Товар"
                             className="item-image-large"
                         />
@@ -50,38 +82,40 @@ const ItemDetail = () => {
                     <div className="item-info">
                         <span className="item-status">Активное</span>
 
-                        <h1 className="item-title-large">Название</h1>
+                        <h1 className="item-title-large">{item.title}</h1>
 
-                        <div className="item-seller-info">
-                            <div className="seller-avatar">Первые 2 символа с юзернейма</div>
+                        <div className="item-seller-info" >
+                            <div className="seller-avatar">{item.username.slice(0, 2).toUpperCase()}</div>
                             <div className="seller-details">
                                 <div className="seller-name">
-Юзернейм                            {item.seller?.username || `Пользователь`}
+                                    {item.username}
                                 </div>
                                 <div className="seller-date">
-Когда создан
+                                    {item.createdAt}
                                 </div>
                             </div>
                         </div>
 
                         <div className="item-description-full">
-Описание
+                            {item.description}
                         </div>
 
                         <div className="price-section">
-                            <div className="starting-price">Начальная цена:</div>
-                            <div className="current-price">Цена</div>
+                            <div className="starting-price">Начальная цена</div>
+                            <div className="current-price">{item.price}</div>
                             <div className="highest-bid">
-                                Текущая ставка: Ставка
+                                Текущая ставка: {item.highestBid ?? 'Ставок нет'}
                             </div>
 
-                            <form className="bid-form">
+                            {error && <div className="alert alert-error active">{error}</div>}
+
+                            <form className="bid-form" onSubmit={handleBid} >
                                 <Input
                                     type="number"
                                     name="bidInput"
                                     className="bid-input"
                                     placeholder="Введите вашу ставку (мин. стоимость + 1 рубль ₽)"
-                                    min={0}
+                                    min={item.highestBid ?? item.price}
                                     step="100"
                                 />
                                 <Button type="submit" className="btn-bid">
@@ -95,7 +129,7 @@ const ItemDetail = () => {
                 <div className="bids-section">
                     <div className="bids-header">
                         <h2 className="bids-title">История ставок</h2>
-                        <span className="bids-count">5</span>
+                        <span className="bids-count">{bids.length}</span>
                     </div>
 
                     <div className="bids-list">

@@ -17,12 +17,12 @@ const ItemsList = () => {
                 const data = await api.getStats()
                 setStats(data);
             } catch (err) {
-                console.error("Ошибка при загрузке статистики:", err)
+                console.error(err)
             }
         }
 
         fetchStats()
-    }, [])
+    }, [getItems])
 
     return (
         <div className="container">
@@ -48,8 +48,10 @@ const ItemsList = () => {
                 </div>
             </div>
 
-            <div className="items-grid">
-                    <ItemCard/>
+            <div className="items-grid"> 
+                {items.map((item) => ( 
+                    <ItemCard key={item.id} {...item} />
+                ))}
             </div>
         </div>
     )
